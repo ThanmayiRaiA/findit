@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ownership Verification</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 700px;
+            margin: 40px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .question-box {
+            background: #eef2ff;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+        }
+        label {
+            font-weight: bold;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        button {
+            background: #4f46e5;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            width: 100%;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #4338ca;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Ownership Verification</h2>
+    <p id="item-desc"><b>Item Description:</b> Loading...</p>
+
+    <form id="verifyForm">
+        <div id="questionsArea">
+            <!-- Questions will load here dynamically -->
+        </div>
+
+        <button type="submit">Submit Answers</button>
+    </form>
+
+    <div id="result" class="hidden">
+        <h3>Verification Result</h3>
+        <p id="scoreText"></p>
+    </div>
+</div>
+
+<script>
+// Load questions + description from backend
+fetch('/api/get-verification-data')
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById('item-desc').innerHTML = `<b>Item Description:</b> ${data.description}`;
+
+        let qArea = document.getElementById('questionsArea');
+        qArea.innerHTML = '';
+
+        data.questions.forEach((q, index) => {
+            qArea.innerHTML += `
+                <div class="question-box">
+                    <label>${q}</label>
+                    <textarea name="answer_${index}" required></textarea>
+                </div>`;
+        });
+    });
+
+// Submit answers
+const form = document.getElementById('verifyForm');
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const formData = new FormData(form);
+    const answers = [];
+
+    for (let [key, value] of formData.entries()) {
+        answers.push(value);
+    }
+
+    const response = await fetch('/api/verify-answers', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ answers })
+    });
+
+    const result = await response.json();
+
+    document.getElementById('result').classList.remove('hidden');
+    document.getElementById('scoreText').innerText =
+        `Confidence Score: ${result.score}% - ${result.message}`;
+});
+</script>
+
+</body>
+</html>

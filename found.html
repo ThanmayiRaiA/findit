@@ -1,0 +1,100 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Report Found Item</title>
+  <style>
+    body { font-family: 'Poppins', Arial, sans-serif; margin: 0; background: linear-gradient(135deg, #cfcfcf, #e8e8e8); min-height: 100vh; display: flex; justify-content: center; align-items: center; color: #333; }
+    form { background: rgba(255, 255, 255, 0.97); padding: 40px 50px; border-radius: 25px; box-shadow: 0 8px 25px rgba(0,0,0,0.25); max-width: 500px; width: 100%; text-align: center; transition: transform 0.3s ease; }
+    form:hover { transform: scale(1.02); }
+    h2 { color: #1e3c7b; font-size: 2em; margin-bottom: 20px; text-shadow: 0 2px 8px rgba(30,60,123,0.3); }
+    input, textarea { width: 100%; padding: 12px; margin: 8px 0; border-radius: 10px; border: 1px solid #ccc; font-size: 1em; outline: none; }
+    input:focus, textarea:focus { border-color: #1e3c7b; box-shadow: 0 0 8px rgba(30,60,123,0.4); }
+    .button-container { display: flex; justify-content: center; gap: 15px; margin-top: 15px; }
+    button { padding: 12px 30px; color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 1em; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+    .submit-btn { background-color: #1e3c7b; }
+    .submit-btn:hover { background-color: #153061; transform: translateY(-2px); box-shadow: 0 0 15px rgba(30,60,123,0.8); }
+    .back-btn { background-color: #2e8b57; }
+    .back-btn:hover { background-color: #256c44; transform: translateY(-2px); box-shadow: 0 0 12px rgba(46,139,87,0.8); }
+    .response { margin-top: 10px; font-weight: bold; color: #2e8b57; }
+  </style>
+</head>
+<body>
+
+  <form id="foundForm" enctype="multipart/form-data">
+    <h2>Report Found Item</h2>
+
+    <input type="text" name="item_name" placeholder="Item Name" required />
+    <input type="text" name="color" placeholder="Color" required />
+    <input type="text" name="brand" placeholder="Brand / Company" required />
+    <input type="text" name="model" placeholder="Model / Version"required />
+    <input type="text" name="material" placeholder="Material" required/>
+    <input type="text" name="shape" placeholder="Shape / Form" required />
+    <input type="text" name="condition" placeholder="Condition (e.g., New, Used, Scratched)" required />
+ 
+     <textarea name="description" id="description" placeholder="Describe your lost item (e.g., where you lost it, unique details)" rows="4" required></textarea>
+
+    <input type="file" name="image_file" accept=".jpg,.png,.jpeg" required />
+    <input type="date" name="found_date" required />
+
+    <div class="button-container">
+      <button type="button" class="back-btn" onclick="goBack()">⬅ Back</button>
+      <button type="submit" class="submit-btn">Submit</button>
+    </div>
+
+    <div id="foundResponse" class="response"></div>
+  </form>
+
+<script>
+function goBack() { window.location.href = "student_dashboard.html"; }
+
+const form = document.getElementById("foundForm");
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const attrs = {
+    color: form.color.value,
+    brand: form.brand.value,
+    model: form.model.value,
+    material: form.material.value,
+    shape: form.shape.value,
+    condition: form.condition.value,
+    description: form.description.value
+  };
+
+  let descriptionText = "";
+  for (const [key, value] of Object.entries(attrs)) {
+    if (value.trim() !== "") {
+      const label = key.replace("_", " ").replace(/\b\w/g, c => c.toUpperCase());
+      descriptionText += `${label}: ${value}, `;
+    }
+  }
+
+  
+
+  const formData = new FormData(form);
+  formData.append("student_email", localStorage.getItem("studentEmail"));
+
+  try {
+    const res = await fetch("/submit-found", { method: "POST", body: formData });
+    const data = await res.json();
+
+    if (res.ok) {
+      document.getElementById("foundResponse").textContent = data.message;
+      form.reset();
+      console.log("AI result:", data.ai_result);
+    } else {
+      document.getElementById("foundResponse").textContent = data.message || "❌ Submission failed.";
+    }
+  } catch (err) {
+    document.getElementById("foundResponse").textContent = "❌ Submission failed.";
+    console.error(err);
+  }
+});
+</script>
+</body>
+</html>
+

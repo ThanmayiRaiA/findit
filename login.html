@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FIND IT - Login</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="background"></div>
+
+  <div class="register-container">
+    <h1 class="title">FIND IT</h1>
+    <h2 class="subtitle">VCET Lost And Found System</h2>
+    <h3 class="subtitle">Login</h3>
+
+    <!-- Role Buttons -->
+    <div class="btn-group">
+      <button class="register-btn" data-role="student">Student</button>
+      <button class="register-btn" data-role="faculty">Faculty</button>
+      <button class="register-btn" data-role="admin">Admin</button>
+    </div>
+
+    <!-- Student Login Form -->
+    <form id="student-form" class="hidden-form">
+      <input type="email" name="email" placeholder="College Email" required>
+      <input type="password" name="password" placeholder="Password" required>
+      <button type="submit" class="submit-btn">Login</button>
+      <p id="register-link">Don't have an account? <a href="index.html?role=student">Register here</a></p>
+    </form>
+
+    <!-- Faculty Login Form -->
+    <form id="faculty-form" class="hidden-form">
+      <input type="email" name="email" placeholder="College Email" required>
+      <input type="password" name="password" placeholder="Password" required>
+      <button type="submit" class="submit-btn">Login</button>
+      <p id="register-link">Don't have an account? <a href="index.html?role=faculty">Register here</a></p>
+    </form>
+
+    <!-- Admin Login Form -->
+    <form id="admin-form" class="hidden-form">
+      <input type="text" name="admin_id" placeholder="Admin ID" required>
+      <input type="password" name="password" placeholder="Password" required>
+      <button type="submit" class="submit-btn">Login</button>
+      <p id="register-link">Don't have an account? <a href="index.html?role=admin">Register here</a></p>
+    </form>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    // Role Button Switching Script
+    const roleButtons = document.querySelectorAll('.btn-group button');
+    const studentForm = document.getElementById('student-form');
+    const facultyForm = document.getElementById('faculty-form');
+    const adminForm = document.getElementById('admin-form');
+
+    function hideAllForms() {
+      studentForm.classList.add('hidden-form');
+      facultyForm.classList.add('hidden-form');
+      adminForm.classList.add('hidden-form');
+      studentForm.classList.remove('active-form');
+      facultyForm.classList.remove('active-form');
+      adminForm.classList.remove('active-form');
+    }
+
+    roleButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        roleButtons.forEach(btn => btn.classList.remove('active'));
+        button.classList.add('active');
+        hideAllForms();
+        const role = button.dataset.role;
+        if(role === 'student'){
+          studentForm.classList.remove('hidden-form');
+          studentForm.classList.add('active-form');
+        } else if(role === 'faculty'){
+          facultyForm.classList.remove('hidden-form');
+          facultyForm.classList.add('active-form');
+        } else if(role === 'admin'){
+          adminForm.classList.remove('hidden-form');
+          adminForm.classList.add('active-form');
+        }
+      });
+    });
+
+    // Pre-select Student role
+    roleButtons[0].click();
+  </script>
+  <script>
+  function showToast(message, success = false) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.className = success ? 'toast success' : 'toast error';
+    setTimeout(() => toast.className = toast.className.replace('toast', ''), 3000);
+  }
+
+  // -------- STUDENT LOGIN --------
+  studentForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const formData = new FormData(studentForm);
+
+    const data = {
+      email: formData.get('email'),
+      password: formData.get('password')
+    };
+
+    const res = await fetch('/login/student', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+
+    const result = await res.json();
+
+    if (result.success) {
+      showToast(result.message, true);
+
+      // ✅ Store student email to use in dashboard
+      localStorage.setItem('studentEmail', result.user.email);
+
+      // ✅ Redirect to dashboard
+      window.location.href = "student_dashboard.html";
+    } else {
+      showToast(result.message);
+    }
+  });
+
+  // -------- FACULTY LOGIN --------
+  facultyForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = {
+      email: facultyForm.email.value,
+      password: facultyForm.password.value
+    };
+
+    const res = await fetch('/login/faculty', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+
+    const result = await res.json();
+
+    if (result.success) {
+      showToast(result.message, true);
+      window.location.href = "faculty_dashboard.html"; // update if needed
+    } else {
+      showToast(result.message);
+    }
+  });
+
+  // -------- ADMIN LOGIN --------
+  adminForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = {
+      admin_id: adminForm.admin_id.value,
+      password: adminForm.password.value
+    };
+
+    const res = await fetch('/login/admin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+
+    const result = await res.json();
+
+    if (result.success) {
+      showToast(result.message, true);
+      window.location.href = "admin_dashboard.html"; // update if needed
+    } else {
+      showToast(result.message);
+    }
+  });
+
+</script>
+
+</body>
+</html>

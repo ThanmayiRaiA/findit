@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Dashboard - FIND IT</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* RESET + GLOBAL ----------------------------------------------------------*/
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Poppins', sans-serif;
+    display: flex;
+    min-height: 100vh;
+    background-color: #f4f7f9;
+}
+
+/* SIDEBAR ----------------------------------------------------------*/
+.sidebar {
+    width: 250px;
+    background-color: #7b1e3c;
+    color: white;
+    padding: 20px 0;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+}
+.sidebar h2 { text-align:center; margin-bottom:30px; font-weight:700; }
+.sidebar button {
+    background:none;
+    border:none;
+    color:white;
+    padding:15px 20px;
+    text-align:left;
+    font-size:16px;
+    cursor:pointer;
+    transition: background-color 0.3s;
+    width: 100%;
+}
+.sidebar button:hover { background-color:#9c2751; }
+
+/* NOTIFICATION BADGE ----------------------------------------------------------*/
+.notification-button { position:relative; }
+.notification-badge {
+    position:absolute;
+    top:5px;
+    right:25px;
+    background-color:#ffc107;
+    color:#333;
+    border-radius:50%;
+    padding:3px 7px;
+    font-size:12px;
+    font-weight:bold;
+    display:none;
+}
+
+/* MAIN ----------------------------------------------------------------*/
+.main-content { flex-grow:1; padding:30px; overflow-y:auto; }
+.dashboard-card {
+    background:white;
+    border-radius:12px;
+    padding:30px;
+    box-shadow:0 4px 6px rgba(0,0,0,0.05);
+    margin-bottom:20px;
+}
+.dashboard-card h1 { color:#7b1e3c; }
+.nav-buttons a {
+    display:inline-block;
+    background-color:#27ae60;
+    color:white;
+    padding:12px 25px;
+    margin:10px 10px 10px 0;
+    border-radius:25px;
+    text-decoration:none;
+    font-weight:bold;
+    transition: background-color 0.3s;
+}
+.nav-buttons a:hover { background-color:#1e8449; }
+/* TABLE ----------------------------------------------------------------*/
+#reportsTable { width:100%; border-collapse:collapse; margin-top:15px; }
+#reportsTable th, #reportsTable td {
+    padding:12px 15px;
+    border-bottom:1px solid #ddd;
+}
+#reportsTable th { background:#f2f2f2; }
+.received-row { background:#e6ffe6 !important; }
+#reportsTable img { width:70px; height:70px; border-radius:8px; margin-top:5px; }
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>Menu</h2>
+    <button onclick="showNotifications()" class="notification-button">
+        🔔 Notifications
+        <span id="notificationCount" class="notification-badge">3</span>
+    </button>
+    <button onclick="showHome()">🏠 Home</button>
+    <button onclick="showProfile()">👤 Profile</button>
+    <button onclick="showReports()">📋 Reports</button>
+    <button onclick="logout()">🚪 Logout</button>
+</div>
+
+<div class="main-content">
+    
+    <!--HOME -->
+     <div id="homeSection">
+        <div class="dashboard-card">
+            <h1>Lost and Found System</h1>
+            <h2 id="welcomeMessage">Welcome, Student!</h2>
+            <div class="nav-buttons">
+                <a href="lost.html">Report Lost Item</a>
+                <a href="found.html">Report Found Item</a>
+            </div>
+        </div>
+    </div>
+
+    <!--- NOTIFICATIONS -->
+<div id="notificationSection" style="display:none;">
+    <div class="dashboard-card">
+        <h1>🔔 Notifications</h1>
+        <div id="notificationList">Loading...</div>
+    </div>
+</div>
+
+    <!-- PROFILE -->
+    <div id="profileSection" style="display:none;">
+        <div class="dashboard-card">
+            <h1>👤 Your Profile</h1>
+            <div id="profileCard">Loading...</div>
+        </div>
+    </div>
+
+    <!-- REPORTS -->
+     <div id="reportsSection" style="display:none;">
+        <div class="dashboard-card">
+            <h1>Your Reports</h1>
+
+            <table id="reportsTable">
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Details</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody><tr><td colspan="4">Loading...</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+/* -------------------------------------------------------
+   LOGIN CHECK
+--------------------------------------------------------*/
+const userEmail = localStorage.getItem('studentEmail');
+if (!userEmail) {
+    alert('Not logged in.');
+    window.location.href = 'login.html';
+}
+/* ------------------------- INITIALIZATION ------------------------- */
+(async function init() {
+    try {
+        const res = await fetch('/api/student/profile?studentEmail=' + encodeURIComponent(userEmail));
+        if (!res.ok) throw new Error('Failed to fetch profile');
+        const data = await res.json();
+        document.getElementById('welcomeMessage').textContent = 'Welcome, ' + (data.name || 'Student') + '!';
+        const notificationCount = 3; 
+        if (notificationCount > 0) {
+            document.getElementById('notificationCount').textContent = notificationCount;
+            document.getElementById('notificationCount').style.display = 'inline-block';
+        }
+        showHome();
+    } catch (err) {
+        console.error(err);
+        localStorage.removeItem('studentEmail');
+        window.location.href = 'login.html';
+    }
+})();
+/* -------------------------------------------------------
+   BASIC NAVIGATION
+--------------------------------------------------------*/
+function hideAll() {
+    homeSection.style.display = "none";
+    profileSection.style.display = "none";
+    reportsSection.style.display = "none";
+    notificationSection.style.display = "none";
+}
+function showHome() { hideAll(); homeSection.style.display = "block"; }
+function showNotifications() {
+    hideAll();
+    notificationSection.style.display = "block";
+    document.getElementById("notificationCount").style.display = "none";
+}
+
+/* -------------------------------------------------------
+   PROFILE
+--------------------------------------------------------*/
+async function showProfile() {
+    hideAll();
+    profileSection.style.display = "block";
+    const card = document.getElementById("profileCard");
+    const res = await fetch('/api/student/profile?studentEmail=' + userEmail);
+    const p = await res.json();
+    card.innerHTML = `
+        <h3>${p.name}</h3>
+        <p><b>USN:</b> ${p.usn}</p>
+        <p><b>Email:</b> ${p.email}</p>
+        <p><b>Department:</b> ${p.department}</p>
+    `;
+}
+
+/* -------------------------------------------------------
+   UPDATED REPORTS
+--------------------------------------------------------*/
+async function showReports() {
+    hideAll();
+    reportsSection.style.display = "block";
+    const tbody = document.querySelector("#reportsTable tbody");
+    tbody.innerHTML = "<tr><td colspan='4'>Loading...</td></tr>";
+    try {
+        const res = await fetch('/get-reports/' + encodeURIComponent(userEmail));
+        const data = await res.json();
+        tbody.innerHTML = "";
+        if (!data.reports.length) {
+            tbody.innerHTML = "<tr><td colspan='4'>No reports found</td></tr>";
+            return;
+        }
+        data.reports.forEach(r => {
+            const date = r.lost_date || r.found_date;
+            const imageURL = r.image_path ? r.image_path : "";
+            tbody.innerHTML += `
+                <tr class="${r.status === 'Received' ? 'received-row':''}">
+                    <td>${r.type}</td>
+                    <td>
+                        <b>${r.item_name}</b><br>
+                        ${r.description || ''}<br>
+                        ${imageURL ? `<img src="${imageURL}">` : ''}
+                    </td>
+                    <td>${new Date(date).toLocaleDateString()}</td>
+                    <td>
+                        <select onchange="updateStatus(${r.id}, '${r.type}', this.value)" ${r.status === 'Received'?'disabled':''}>
+                            <option ${r.status==='In Progress'?'selected':''}>In Progress</option>
+                            <option ${r.status==='Received'?'selected':''}>Received</option>
+                        </select>
+                    </td>
+                </tr>
+            `;
+        });
+    } catch (err) {
+        console.error(err);
+        tbody.innerHTML = "<tr><td colspan='4'>Error loading reports</td></tr>";
+    }
+}
+
+/* -------------------------------------------------------
+   UPDATE STATUS
+--------------------------------------------------------*/
+async function updateStatus(id, type, status) {
+    await fetch('/student/update-status', {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({ id, type, status })
+    });
+    showReports();
+}
+
+/* -------------------------------------------------------
+   LOGOUT
+--------------------------------------------------------*/
+function logout() {
+    localStorage.removeItem("studentEmail");
+    window.location.href = "login.html";
+}
+
+/* -------------------------------------------------------
+   REAL-TIME NOTIFICATION LISTENER (SSE)
+--------------------------------------------------------*/
+const eventSource = new EventSource("/notifications?email=" + encodeURIComponent(userEmail));
+
+eventSource.onmessage = function(event) {
+    console.log("New SSE Notification:", event.data);
+
+    // Show popup alert
+    alert("🔔 New Match Found!\n" + event.data);
+
+    // Refresh notification list
+    fetchNotifications();
+
+    // Show badge
+    const badge = document.getElementById("notificationCount");
+    badge.style.display = "inline-block";
+    badge.textContent = parseInt(badge.textContent || 0) + 1;
+};
+
+eventSource.onerror = function(err) {
+    console.error("SSE connection error:", err);
+};
+
+
+
+
+/* -------------------------------------------------------
+   FETCH STUDENT NOTIFICATIONS  (FIXED)
+--------------------------------------------------------*/
+async function fetchNotifications() {
+    try {
+        const res = await fetch('/api/notifications?email=' + encodeURIComponent(userEmail));
+        const data = await res.json();
+
+        if (!data.success) return;
+
+        const notifications = data.notifications;
+        const unreadCount = notifications.filter(n => n.is_read === 0).length;
+
+        const badge = document.getElementById('notificationCount');
+
+        // Update badge
+        if (unreadCount > 0) {
+            badge.textContent = unreadCount;
+            badge.style.display = 'inline-block';
+        } else {
+            badge.style.display = 'none';
+        }
+
+        // Fill list
+        const box = document.getElementById("notificationList");
+
+        if (notifications.length === 0) {
+            box.innerHTML = "<p>No notifications yet.</p>";
+            return;
+        }
+
+        let html = "<ul style='line-height:1.8;'>";
+
+        notifications.forEach(n => {
+            html += `
+                <li>
+                    ${n.message} <br>
+                    <small style="color:gray;">${new Date(n.created_at).toLocaleString()}</small>
+                </li><br>
+            `;
+        });
+
+        html += "</ul>";
+
+        box.innerHTML = html;
+
+    } catch (err) {
+        console.error("Error fetching notifications:", err);
+    }
+}
+
+/* -------------------------------------------------------
+   MARK ALL NOTIFICATIONS READ WHEN OPENED
+--------------------------------------------------------*/
+async function showNotifications() {
+    hideAll();
+    notificationSection.style.display = "block";
+
+    // Mark as read
+    await fetch('/api/notifications/mark-read?email=' + encodeURIComponent(userEmail));
+
+    document.getElementById("notificationCount").style.display = "none";
+
+    fetchNotifications();
+}
+
+
+setInterval(fetchNotifications, 60000);
+</script>
+
+</body>
+</html>
+
+
+
+
+ 

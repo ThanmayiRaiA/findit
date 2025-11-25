@@ -1,0 +1,303 @@
+/* === Background Styling === */
+/* body {
+  margin: 0;
+  padding: 0;
+  font-family: "Poppins", sans-serif;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.background {
+  background: url("VCET.jpg") no-repeat center center fixed;
+  background-size: cover;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+}
+
+
+/* === Registration Box === */
+/* .register-container {
+  position: relative;
+  width: 80%;
+  max-width: 900px;
+  margin: 40px auto;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 15px;
+  padding: 40px 50px;
+  color: black;
+  text-align: center;
+  box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+}
+
+/* === Title === */
+/* .title {
+  font-size: 32px;
+  font-weight: 900;
+  margin-bottom: 25px;
+  color: brown;
+} */
+
+/* === Buttons === */
+/* .btn-group {
+  margin-bottom: 15px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.register-btn,
+.login-btn {
+  background: transparent;
+  border: 2px solid #fff;
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 50px; /* fully round 
+  cursor: pointer;
+  transition: 0.3s ease;
+  font-weight: bold;
+  min-width: 100px;
+} */
+
+/* .register-btn:hover,
+.login-btn:hover {
+  background: #27ae60;
+  border-color: #27ae60;
+  color: #fff;
+} */
+
+/* === Active Button Highlight === */
+/* .register-btn.active,
+.login-btn.active {
+  background-color: #27ae60;
+  color: white;
+  border-color: #27ae60;
+} */
+
+/* === Subtitle === */
+/* .subtitle {
+  font-size: 20px;
+  font-weight: 500;
+  margin-bottom: 15px;
+} */
+
+/* === Form Styling === */
+/* form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+} */
+
+/* .row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+input,
+select {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 5px;
+  outline: none;
+  font-size: 14px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #000;
+  min-width: 150px;
+}
+
+/* === Submit Button === */
+/* .submit-btn {
+  background: linear-gradient(90deg, #2ecc71, #27ae60);
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  border: none;
+  border-radius: 50px;
+  padding: 12px;
+  margin-top: 10px;
+  cursor: pointer;
+  transition: 0.3s;
+  box-shadow: 0 0 20px rgba(255, 140, 0, 0.7);
+}
+
+.submit-btn:hover {
+  background: linear-gradient(90deg, #27ae60, #1e8449);
+  box-shadow: 0 0 25px rgba(255, 165, 0, 0.9);
+} */
+
+/* === Form Switching === */
+/* .active-form {
+  display: block;
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+.hidden-form {
+  display: none;
+} */
+
+/* @keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+} */
+
+/* === Toast Notification === */
+/* #toast {
+  visibility: hidden;
+  min-width: 250px;
+  background-color: rgba(0, 0, 0, 0.85);
+  color: #fff;
+  text-align: center;
+  border-radius: 8px;
+  padding: 14px;
+  position: fixed;
+  z-index: 1000;
+  left: 50%;
+  bottom: 30px;
+  transform: translateX(-50%);
+  font-size: 15px;
+  letter-spacing: 0.5px;
+  opacity: 0;
+  transition: opacity 0.4s ease, bottom 0.4s ease;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.4);
+}
+
+#toast.show {
+  visibility: visible;
+  opacity: 1;
+  bottom: 50px;
+}
+
+#toast.success {
+  background: linear-gradient(90deg, #2ecc71, #27ae60);
+}
+
+#toast.error {
+  background: linear-gradient(90deg, #e74c3c, #c0392b);
+}   */
+
+
+
+/* === Background === */
+body {
+  margin: 0;
+  padding: 0;
+  font-family: "Poppins", sans-serif;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.background {
+  background: url("VCET.jpg") no-repeat center center fixed;
+  background-size: cover;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+}
+
+/* === Registration Container === */
+.register-container {
+  position: relative;
+  width: 80%;
+  max-width: 900px;
+  margin: 40px auto;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 15px;
+  padding: 40px 50px;
+  color: black;
+  text-align: center;
+  box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+}
+
+/* === Title / Subtitle === */
+.title {
+  font-size: 32px;
+  font-weight: 900;
+  margin-bottom: 15px;
+  color: #7b1e3c;
+}
+.subtitle {
+  font-size: 20px;
+  font-weight: 500;
+  margin-bottom: 15px;
+}
+
+/* === Buttons === */
+.btn-group {
+  margin-bottom: 15px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+.register-btn {
+  background: transparent;
+  border: 2px solid #fff;
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: 0.3s ease;
+  font-weight: bold;
+}
+.register-btn:hover, .register-btn.active {
+  background-color: #27ae60;
+  border-color: #27ae60;
+  color: white;
+}
+
+/* === Form Styling === */
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 15px;
+}
+input {
+  padding: 10px;
+  border-radius: 5px;
+  border: none;
+  font-size: 14px;
+}
+.submit-btn {
+  background: linear-gradient(90deg, #2ecc71, #27ae60);
+  color: white;
+  border: none;
+  border-radius: 50px;
+  padding: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+.submit-btn:hover {
+  background: linear-gradient(90deg, #27ae60, #1e8449);
+}
+
+/* === Form Switching === */
+.hidden-form { display: none; }
+.active-form { display: flex; flex-direction: column; animation: fadeIn 0.5s ease-in-out; }
+@keyframes fadeIn { from { opacity:0; transform: translateY(20px);} to {opacity:1; transform:translateY(0);} }
+
+/* === Toast Notification === */
+#toast {
+  visibility: hidden;
+  min-width: 250px;
+  background-color: rgba(0,0,0,0.85);
+  color: #fff;
+  text-align: center;
+  border-radius: 8px;
+  padding: 14px;
+  position: fixed;
+  z-index: 1000;
+  left: 50%;
+  bottom: 30px;
+  transform: translateX(-50%);
+  font-size: 15px;
+  opacity: 0;
+  transition: opacity 0.4s ease, bottom 0.4s ease;
+}
+#toast.show { visibility: visible; opacity: 1; bottom: 50px; }
+#toast.success { background: linear-gradient(90deg,#2ecc71,#27ae60);}
+#toast.error { background: linear-gradient(90deg,#e74c3c,#c0392b);}

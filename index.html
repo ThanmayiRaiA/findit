@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>REGISTER - FINDIT</title>
+ <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+ <div class="background"></div>
+
+ <div class="register-container">
+  <h1 class="title">FINDIT</h1>
+ <h2 class="subtitle">VCET Lost And Found System</h2>
+ <h3 class="subtitle">Create an account</h3>
+
+ <div class="btn-group">
+ <button class="register-btn role-btn" data-role="student">Student</button>
+ <button class="register-btn role-btn" data-role="faculty">Faculty</button>
+ <button class="register-btn role-btn" data-role="admin">Admin</button>
+ </div> 
+
+
+<form id="student-form" class="hidden-form">
+  <div class="row">
+    <input type="text" name="usn" placeholder="USN" required>
+    <input type="text" name="name" placeholder="Name" required>
+  </div>
+  
+  <div class="row">
+    <input type="text" name="department" placeholder="Department" required>
+    <input type="email" name="email" placeholder="College Email" required>
+  </div>
+  
+  <div class="row">
+    <input type="password" name="password" placeholder="Password" required>
+    <input type="password" name="confirm_password" placeholder="Confirm Password" required>
+  </div>
+
+  <button type="submit" class="submit-btn">Register</button>
+  <p>Already have an account? <a href="login.html">Login here</a></p>
+</form>
+
+
+    <form id="faculty-form" class="hidden-form">
+      <div class="row">
+        <input type="text" name="name" placeholder="Name" required>
+        <input type="text" name="department" placeholder="Department" required>
+      </div>
+      <div class="row">
+        <input type="email" name="email" placeholder="College Email" required>
+        <input type="password" name="password" placeholder="Password" required>
+      </div>
+      <div class="row">
+        <input type="password" name="confirm_password" placeholder="Confirm Password" required>
+      </div>
+      <button type="submit" class="submit-btn">Register</button>
+      <p>Already have an account? <a href="login.html">Login here</a></p>
+    </form> 
+
+    <form id="admin-form" class="hidden-form">
+      <div class="row">
+        <input type="text" name="admin_id" placeholder="Admin ID" required>
+        <input type="password" name="password" placeholder="Password" required>
+      </div>
+      <div class="row">
+        <input type="password" name="confirm_password" placeholder="Confirm Password" required>
+      </div>
+      <button type="submit" class="submit-btn">Register</button>
+      <p>Already have an account? <a href="login.html">Login here</a></p>
+    </form> 
+
+  </div> 
+
+    <div id="toast"></div>
+
+  <script> 
+    // ====== Role Buttons Show Form ======
+    const roleButtons = document.querySelectorAll('.role-btn');
+    const forms = {
+      student: document.getElementById('student-form'),
+      faculty: document.getElementById('faculty-form'),
+      admin: document.getElementById('admin-form')
+    };
+
+    // Function to hide all forms
+    function hideAllForms() {
+        Object.values(forms).forEach(f => f.classList.add('hidden-form'));
+        roleButtons.forEach(b => b.classList.remove('active')); 
+    }
+
+    roleButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const role = btn.dataset.role;
+        hideAllForms();
+        forms[role].classList.remove('hidden-form');
+        btn.classList.add('active'); // Highlight active button
+      });
+    });
+    
+    // Default to show student form on load
+    roleButtons[0].click(); 
+
+
+    // ====== Toast Function ======
+function showToast(message, type = 'success') {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+
+        // Reset classes safely
+        toast.className = 'show'; 
+        toast.classList.add(type); 
+
+        setTimeout(() => {
+            toast.classList.remove('show', 'success', 'error');
+        }, 3000);
+    }
+
+
+    // ====== Submit Forms with Fetch ======
+    function handleRegistration(formId, url){
+      const form = document.getElementById(formId);
+      form.addEventListener('submit', function(e){
+        e.preventDefault();
+        const data = {};
+        Array.from(form.elements).forEach(el => {
+          if(el.name) data[el.name] = el.value.trim();
+        });
+
+        if(data.password !== data.confirm_password){
+          return showToast('Passwords do not match', 'error');
+        }
+
+        if(data.email && !data.email.endsWith('@vcetputtur.ac.in')){
+          return showToast('Email must end with @vcetputtur.ac.in', 'error');
+        }
+
+        fetch(url, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(data)
+        })
+        .then(res => res.json())
+        .then(resp => {
+          if(resp.success) {
+            showToast(resp.message, 'success');
+            form.reset();
+            // Optional: Redirect to login page after successful registration
+            // window.location.href = 'login.html'; 
+          } else {
+            showToast(resp.message, 'error');
+          }
+        })
+        .catch(()=>showToast('Server error', 'error'));
+      });
+    }
+
+    handleRegistration('student-form','/register/student');
+    handleRegistration('faculty-form','/register/faculty');
+    handleRegistration('admin-form','/register/admin');
+
+  </script>
+</body>
+</html>
